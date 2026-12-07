@@ -1,4 +1,3 @@
-
 name: Build Kelase Dovom APK
 
 'on':
@@ -19,12 +18,11 @@ jobs:
         run: |
           unzip -o KelaseDovom_Step1.zip -d extracted
           find extracted -name settings.gradle.kts -print
-          find extracted -name app -type d -print
 
       - name: Locate project
         run: |
           PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -39,6 +37,33 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Fix Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          p = Path(os.environ["PROJECT_DIR"]) / "app" / "build.gradle.kts"
+          s = p.read_text()
+
+          if "sourceCompatibility" not in s:
+              s = s.replace(
+                  "android {",
+                  'android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }',
+                  1
+              )
+
+          if "jvmTarget" not in s:
+              s = s.replace(
+                  "android {",
+                  'android {\n    kotlinOptions {\n        jvmTarget = "17"\n    }',
+                  1
+              )
+
+          p.write_text(s)
+          print(p.read_text())
+          PY
 
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" assembleDebug
