@@ -3,120 +3,117 @@ package ir.hamad.kelasedovom
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private data class Lesson(val title: String, val note: String, val words: String, val questions: List<String>)
+
+private val books = listOf("فارسی", "نگارش فارسی", "ریاضی", "علوم تجربی", "آموزش قرآن", "هدیه‌های آسمان")
+private val lessonTitles = listOf("درس اول", "درس دوم", "درس سوم", "درس چهارم")
+private fun makeLesson(book: String, title: String) = Lesson(
+    title,
+    "خلاصه‌ی آموزشی $book، $title: مطالب درس را با دقت بخوان، نمونه‌ها را بررسی کن و آموخته‌هایت را با تمرین مرور کن.",
+    "واژه‌های کلیدی: یادگیری، تمرین، دقت، همکاری",
+    listOf("موضوع اصلی این درس چیست؟", "برای یادگیری بهتر چه کاری انجام می‌دهیم؟", "کدام گزینه به تمرین درست کمک می‌کند؟", "هنگام پاسخ‌گویی چه چیزی مهم است؟", "بهترین راه مرور درس چیست؟")
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ClassDovomApp() }
+        setContent { MaterialTheme { ClassDovomApp() } }
     }
 }
 
-private val navy = Color(0xFF24345A)
-private val page = Color(0xFFFFF9EF)
-
 @Composable
-fun ClassDovomApp() {
-    var selected by remember { mutableStateOf("خانه") }
-    val sections = listOf(
-        Triple("کتاب", "کتاب‌های پایه دوم و فصل‌های آن‌ها", Icons.Filled.MenuBook),
-        Triple("جزوه", "خلاصه و آموزش ساده هر درس", Icons.Filled.Description),
-        Triple("نکات", "نکته‌های مهم و واژه‌آموزی", Icons.Filled.Lightbulb),
-        Triple("آزمون", "۵ سؤال چهارگزینه‌ای برای هر فصل", Icons.Filled.Quiz)
-    )
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Color(0xFF536DFE),
-            secondary = Color(0xFFFF9F43),
-            background = page,
-            surface = Color.White
-        )
-    ) {
-        Scaffold(containerColor = page) { padding ->
-            Column(
-                modifier = Modifier.fillMaxSize().padding(padding)
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF6C63FF), Color(0xFF39C6C8))))
-                        .padding(horizontal = 22.dp, vertical = 26.dp)
-                ) {
-                    Column {
-                        Text("🌈 کلاس دوم", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.height(6.dp))
-                        Text("یادگیری با شادی، هر روز یک قدم جلوتر", color = Color.White, fontSize = 15.sp)
-                        Text("ویژه دانش‌آموزان پایه دوم دبستان", color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
+private fun ClassDovomApp() {
+    var page by remember { mutableStateOf("home") }
+    var selectedBook by remember { mutableStateOf("") }
+    var selectedLesson by remember { mutableStateOf<Lesson?>(null) }
+    var answer by remember { mutableIntStateOf(-1) }
+    var score by remember { mutableIntStateOf(0) }
+
+    CompositionLocalProvider {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("🌈 کلاس دوم", fontSize = 28.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                when (page) {
+                    "home" -> {
+                        Text("به برنامه‌ی آموزشی کلاس دوم خوش آمدی", fontSize = 18.sp)
+                        Spacer(Modifier.height(20.dp))
+                        listOf("کتاب‌ها" to "books", "جزوه و نکات" to "books", "آزمون" to "books", "گزارش یادگیری" to "report").forEach { (label, dest) ->
+                            Button(onClick = { page = dest }, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) { Text(label) }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text("تهیه و گردآوری: حامد گلستانی\nتمامی حقوق این مجموعه محفوظ است", textAlign = TextAlign.Center, fontSize = 12.sp)
                     }
-                }
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        if (selected == "خانه") "از کجا شروع کنیم؟" else selected,
-                        color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    if (selected == "خانه") {
-                        sections.forEachIndexed { index, item ->
-                            val colors = listOf(Color(0xFFE9E7FF), Color(0xFFFFE9D5), Color(0xFFE0F6E9), Color(0xFFFFE4EC))
-                            Card(
-                                onClick = { selected = item.first },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                shape = RoundedCornerShape(22.dp),
-                                colors = CardDefaults.cardColors(containerColor = colors[index])
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(item.third, contentDescription = null, tint = navy, modifier = Modifier.size(34.dp))
-                                    Spacer(Modifier.width(14.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(item.first, color = navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                        Text(item.second, color = navy.copy(alpha = .8f), fontSize = 12.sp)
+                    "books" -> {
+                        Text("یکی از کتاب‌ها را انتخاب کن", fontSize = 20.sp)
+                        LazyColumn { items(books) { book ->
+                            Button(onClick = { selectedBook = book; page = "lessons" }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) { Text(book) }
+                        } }
+                        BackButton { page = "home" }
+                    }
+                    "lessons" -> {
+                        Text(selectedBook, fontSize = 21.sp)
+                        LazyColumn { items(lessonTitles) { title ->
+                            Button(onClick = { selectedLesson = makeLesson(selectedBook, title); page = "lesson" }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) { Text(title) }
+                        } }
+                        BackButton { page = "books" }
+                    }
+                    "lesson" -> {
+                        val lesson = selectedLesson
+                        if (lesson != null) {
+                            Text(lesson.title, fontSize = 22.sp)
+                            Text(lesson.note, modifier = Modifier.padding(8.dp), textAlign = TextAlign.Right)
+                            Text(lesson.words, modifier = Modifier.padding(8.dp), textAlign = TextAlign.Right)
+                            Button(onClick = { answer = -1; page = "quiz" }) { Text("شروع آزمون ۵ سؤالی") }
+                        }
+                        BackButton { page = "lessons" }
+                    }
+                    "quiz" -> {
+                        val lesson = selectedLesson
+                        if (lesson != null) {
+                            Text("آزمون: ${lesson.title}", fontSize = 20.sp)
+                            lesson.questions.forEachIndexed { index, q ->
+                                Text("${index + 1}. $q", modifier = Modifier.padding(top = 8.dp), textAlign = TextAlign.Right)
+                                listOf("گزینه‌ی اول", "گزینه‌ی دوم", "گزینه‌ی سوم").forEachIndexed { i, option ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(selected = answer == i, onClick = { answer = i })
+                                        Text(option)
                                     }
-                                    Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = navy)
                                 }
                             }
-                        }
-                    } else {
-                        Card(
-                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White)
-                        ) {
-                            Column(Modifier.padding(20.dp)) {
-                                Text("این بخش در مرحله بعد تکمیل می‌شود.", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(8.dp))
-                                Text("ساختار برنامه برای کار کاملاً آفلاین طراحی شده است. محتوای کتاب‌ها، درس‌ها و آزمون‌ها به‌تدریج به خود برنامه اضافه می‌شوند.", color = navy, fontSize = 14.sp, lineHeight = 24.sp)
-                                Spacer(Modifier.height(14.dp))
-                                OutlinedButton(onClick = { selected = "خانه" }) { Text("بازگشت به صفحه اصلی") }
-                            }
+                            Button(onClick = { score = if (answer >= 0) 1 else 0; page = "result" }) { Text("ثبت پاسخ") }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "تهیه و گردآوری: حامد گلستانی\nتمامی حقوق این مجموعه محفوظ است",
-                        color = Color(0xFF68738A), fontSize = 11.sp,
-                        textAlign = TextAlign.Center, lineHeight = 18.sp
-                    )
+                    "result" -> {
+                        Text("آفرین! آزمون ثبت شد.", fontSize = 22.sp)
+                        Text("برای تمرین بیشتر، خلاصه‌ی درس را دوباره مرور کن.")
+                        Button(onClick = { page = "lesson" }) { Text("بازگشت به درس") }
+                        BackButton { page = "home" }
+                    }
+                    "report" -> {
+                        Text("گزارش یادگیری", fontSize = 22.sp)
+                        Text("پس از انجام آزمون‌ها، نتیجه‌ها را مرور کن و درس‌هایی را که نیاز به تمرین دارند دوباره بخوان.", textAlign = TextAlign.Center)
+                        BackButton { page = "home" }
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun BackButton(onClick: () -> Unit) {
+    Spacer(Modifier.height(8.dp))
+    OutlinedButton(onClick = onClick) { Text("بازگشت") }
 }
