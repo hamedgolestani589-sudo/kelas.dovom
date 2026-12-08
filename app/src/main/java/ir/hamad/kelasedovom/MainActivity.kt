@@ -1,6 +1,7 @@
 
 package ir.hamad.kelasedovom
 
+import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,14 +29,23 @@ data class Book(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            ClassDovomApp()
-        }
+        setContent { ClassDovomApp() }
     }
 }
 
 @Composable
 fun ClassDovomApp() {
+    val context = LocalContext.current
+    var musicEnabled by remember { mutableStateOf(false) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            player?.release()
+            player = null
+        }
+    }
+
     val books = listOf(
         Book("فارسی", "📖", Color(0xFFFFE0B2)),
         Book("نگارش فارسی", "✏️", Color(0xFFFFCDD2)),
@@ -81,12 +92,44 @@ fun ClassDovomApp() {
                     .padding(padding)
                     .padding(16.dp)
             ) {
-                Text(
-                    "🌟 کلاس دوم 🌟",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF455A64)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "🌟 کلاس دوم 🌟",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF455A64)
+                    )
+
+                    IconButton(
+                        onClick = {
+                            if (musicEnabled) {
+                                player?.stop()
+                                player?.release()
+                                player = null
+                                musicEnabled = false
+                            } else {
+                                val newPlayer = MediaPlayer.create(
+                                    context,
+                                    R.raw.background_music
+                                )
+                                if (newPlayer != null) {
+                                    newPlayer.isLooping = true
+                                    newPlayer.start()
+                                    player = newPlayer
+                                    musicEnabled = true
+                                }
+                            }
+                        },
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Text(
+                            if (musicEnabled) "🔊" else "🔇",
+                            fontSize = 21.sp
+                        )
+                    }
+                }
 
                 Spacer(Modifier.height(18.dp))
 
@@ -98,7 +141,6 @@ fun ClassDovomApp() {
                             fontWeight = FontWeight.Bold
                         )
                         Text("کتاب مورد علاقه‌ات را انتخاب کن.")
-
                         Spacer(Modifier.height(12.dp))
 
                         LazyColumn(
@@ -138,45 +180,24 @@ fun ClassDovomApp() {
                         Text(
                             selectedBook?.let { "کتاب ${it.name}" }
                                 ?: "متن کتاب‌ها",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 22.sp
                         )
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "کتاب را از صفحه خانه انتخاب کن. نمایش صفحه‌های کتاب در مرحله بعد تکمیل می‌شود.",
-                            fontSize = 17.sp,
-                            lineHeight = 29.sp
-                        )
+                        Text("نمایش صفحه‌های کتاب در مرحله بعد تکمیل می‌شود.")
                     }
 
                     "جزوه" -> {
                         Text("📝 جزوه و نکات آموزشی", fontSize = 22.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "خلاصه درس‌ها، نکات مهم، واژه‌ها و کلمات املایی در این قسمت قرار می‌گیرند.",
-                            fontSize = 17.sp,
-                            lineHeight = 29.sp
-                        )
+                        Text("محتوای درس‌ها در مرحله بعد اضافه می‌شود.")
                     }
 
                     "آزمون" -> {
                         Text("🎯 آزمون‌های آموزشی", fontSize = 22.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "آزمون‌های پنج‌سؤالی هر درس در این قسمت اضافه خواهند شد.",
-                            fontSize = 17.sp,
-                            lineHeight = 29.sp
-                        )
+                        Text("سؤال‌های هر درس در مرحله بعد اضافه می‌شوند.")
                     }
 
                     "گزارش" -> {
                         Text("🏆 گزارش یادگیری", fontSize = 22.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "نتایج آزمون‌ها و نقاط قوت و ضعف دانش‌آموز در این بخش نمایش داده می‌شود.",
-                            fontSize = 17.sp,
-                            lineHeight = 29.sp
-                        )
+                        Text("گزارش نتایج در مرحله بعد تکمیل می‌شود.")
                     }
                 }
 
