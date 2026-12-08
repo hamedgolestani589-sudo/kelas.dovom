@@ -1,6 +1,9 @@
+import org.gradle.api.tasks.Copy
+
 plugins {
-    id("com.android.application") version "8.7.3"
-    id("org.jetbrains.kotlin.android") version "2.0.21"
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -17,10 +20,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.15"
     }
 
     compileOptions {
@@ -42,4 +41,24 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+val copyLearningAssets by tasks.registering(Copy::class) {
+    from(rootProject.projectDir) {
+        include("*.pdf", "*.PDF")
+        into("books")
+    }
+    into(layout.projectDirectory.dir("src/main/assets"))
+}
+
+val copyMusicAsset by tasks.registering(Copy::class) {
+    from(rootProject.projectDir) {
+        include("*.mp3", "*.MP3")
+    }
+    into(layout.projectDirectory.dir("src/main/res/raw"))
+    rename { "background_music.mp3" }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyLearningAssets, copyMusicAsset)
 }
