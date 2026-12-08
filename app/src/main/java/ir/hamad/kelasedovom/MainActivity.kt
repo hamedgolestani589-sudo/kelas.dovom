@@ -4,7 +4,6 @@ package ir.hamad.kelasedovom
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +18,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+data class Book(
+    val name: String,
+    val emoji: String,
+    val color: Color
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,51 +33,43 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-data class SchoolBook(
-    val name: String,
-    val emoji: String,
-    val color: Color
-)
-
 @Composable
 fun ClassDovomApp() {
     val books = listOf(
-        SchoolBook("فارسی", "📖", Color(0xFFFFE0B2)),
-        SchoolBook("نگارش فارسی", "✏️", Color(0xFFFFCDD2)),
-        SchoolBook("ریاضی", "🔢", Color(0xFFBBDEFB)),
-        SchoolBook("علوم تجربی", "🔬", Color(0xFFC8E6C9)),
-        SchoolBook("آموزش قرآن", "📗", Color(0xFFD1C4E9)),
-        SchoolBook("هدیه‌های آسمان", "🌈", Color(0xFFFFF0B3))
+        Book("فارسی", "📖", Color(0xFFFFE0B2)),
+        Book("نگارش فارسی", "✏️", Color(0xFFFFCDD2)),
+        Book("ریاضی", "🔢", Color(0xFFBBDEFB)),
+        Book("علوم تجربی", "🔬", Color(0xFFC8E6C9)),
+        Book("آموزش قرآن", "📗", Color(0xFFD1C4E9)),
+        Book("هدیه‌های آسمان", "🌈", Color(0xFFFFF0B3))
     )
 
-    var selectedBook by remember { mutableStateOf(books[0]) }
-    var selectedPage by remember { mutableStateOf("خانه") }
+    var selectedBook by remember { mutableStateOf<Book?>(null) }
+    var selectedSection by remember { mutableStateOf("خانه") }
 
     MaterialTheme {
         Scaffold(
             containerColor = Color(0xFFFFF9F0),
             bottomBar = {
-                NavigationBar(
-                    containerColor = Color.White
-                ) {
+                NavigationBar {
                     listOf("خانه", "متن کتاب", "جزوه", "آزمون", "گزارش")
-                        .forEach { page ->
+                        .forEach { section ->
                             NavigationBarItem(
-                                selected = selectedPage == page,
-                                onClick = { selectedPage = page },
+                                selected = selectedSection == section,
+                                onClick = { selectedSection = section },
                                 icon = {
                                     Text(
-                                        when (page) {
+                                        when (section) {
                                             "خانه" -> "🏠"
                                             "متن کتاب" -> "📚"
                                             "جزوه" -> "📝"
                                             "آزمون" -> "🎯"
                                             else -> "🏆"
                                         },
-                                        fontSize = 20.sp
+                                        fontSize = 19.sp
                                     )
                                 },
-                                label = { Text(page) }
+                                label = { Text(section) }
                             )
                         }
                 }
@@ -86,29 +83,101 @@ fun ClassDovomApp() {
             ) {
                 Text(
                     "🌟 کلاس دوم 🌟",
-                    fontSize = 27.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF455A64)
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
 
-                when (selectedPage) {
-                    "خانه" -> HomePage(
-                        books = books,
-                        onSelect = {
-                            selectedBook = it
-                            selectedPage = "متن کتاب"
+                when (selectedSection) {
+                    "خانه" -> {
+                        Text(
+                            "سلام قهرمان کوچک! 😊",
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text("کتاب مورد علاقه‌ات را انتخاب کن.")
+
+                        Spacer(Modifier.height(12.dp))
+
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(books) { book ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            selectedBook = book
+                                            selectedSection = "متن کتاب"
+                                        },
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = book.color
+                                    )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(18.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(book.emoji, fontSize = 30.sp)
+                                        Spacer(Modifier.width(14.dp))
+                                        Text(
+                                            book.name,
+                                            fontSize = 19.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         }
-                    )
+                    }
 
-                    "متن کتاب" -> BookPage(selectedBook)
+                    "متن کتاب" -> {
+                        Text(
+                            selectedBook?.let { "کتاب ${it.name}" }
+                                ?: "متن کتاب‌ها",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "کتاب را از صفحه خانه انتخاب کن. نمایش صفحه‌های کتاب در مرحله بعد تکمیل می‌شود.",
+                            fontSize = 17.sp,
+                            lineHeight = 29.sp
+                        )
+                    }
 
-                    "جزوه" -> NotesPage(selectedBook)
+                    "جزوه" -> {
+                        Text("📝 جزوه و نکات آموزشی", fontSize = 22.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "خلاصه درس‌ها، نکات مهم، واژه‌ها و کلمات املایی در این قسمت قرار می‌گیرند.",
+                            fontSize = 17.sp,
+                            lineHeight = 29.sp
+                        )
+                    }
 
-                    "آزمون" -> QuizPage(selectedBook)
+                    "آزمون" -> {
+                        Text("🎯 آزمون‌های آموزشی", fontSize = 22.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "آزمون‌های پنج‌سؤالی هر درس در این قسمت اضافه خواهند شد.",
+                            fontSize = 17.sp,
+                            lineHeight = 29.sp
+                        )
+                    }
 
-                    "گزارش" -> ReportPage()
+                    "گزارش" -> {
+                        Text("🏆 گزارش یادگیری", fontSize = 22.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "نتایج آزمون‌ها و نقاط قوت و ضعف دانش‌آموز در این بخش نمایش داده می‌شود.",
+                            fontSize = 17.sp,
+                            lineHeight = 29.sp
+                        )
+                    }
                 }
 
                 Spacer(Modifier.weight(1f))
@@ -122,168 +191,4 @@ fun ClassDovomApp() {
             }
         }
     }
-}
-
-@Composable
-fun HomePage(
-    books: List<SchoolBook>,
-    onSelect: (SchoolBook) -> Unit
-) {
-    Text(
-        "سلام قهرمان کوچک! 😊",
-        fontSize = 21.sp,
-        fontWeight = FontWeight.Bold
-    )
-
-    Text("برای شروع، یکی از کتاب‌ها را انتخاب کن.")
-
-    Spacer(Modifier.height(12.dp))
-
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        items(books) { book ->
-            BookCard(book) { onSelect(book) }
-        }
-    }
-}
-
-@Composable
-fun BookCard(book: SchoolBook, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = book.color
-        ),
-        shape = RoundedCornerShape(18.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(book.emoji, fontSize = 30.sp)
-            Spacer(Modifier.width(14.dp))
-            Text(
-                book.name,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.weight(1f))
-            Text("←", fontSize = 23.sp)
-        }
-    }
-}
-
-@Composable
-fun BookPage(book: SchoolBook) {
-    Text(
-        "${book.emoji} کتاب ${book.name}",
-        fontSize = 22.sp,
-        fontWeight = FontWeight.Bold
-    )
-    Spacer(Modifier.height(12.dp))
-    Text(
-        "فهرست درس‌ها",
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold
-    )
-    Spacer(Modifier.height(8.dp))
-
-    Text(
-        "برای نمایش صفحه‌های کتاب، فایل کتاب مربوطه باید به برنامه اضافه شود.",
-        fontSize = 16.sp,
-        lineHeight = 28.sp
-    )
-}
-
-@Composable
-fun NotesPage(book: SchoolBook) {
-    Text(
-        "📝 جزوه و نکات ${book.name}",
-        fontSize = 21.sp,
-        fontWeight = FontWeight.Bold
-    )
-    Spacer(Modifier.height(16.dp))
-    Text(
-        "در این بخش خلاصه درس‌ها، نکات آموزشی، واژه‌ها و کلمات املایی قرار می‌گیرند.",
-        fontSize = 17.sp,
-        lineHeight = 30.sp
-    )
-}
-
-@Composable
-fun QuizPage(book: SchoolBook) {
-    var questionNumber by remember { mutableIntStateOf(1) }
-    var answer by remember { mutableStateOf("") }
-
-    Text(
-        "🎯 آزمون ${book.name}",
-        fontSize = 22.sp,
-        fontWeight = FontWeight.Bold
-    )
-
-    Spacer(Modifier.height(16.dp))
-
-    Text("سؤال $questionNumber از ۵", fontSize = 18.sp)
-
-    Spacer(Modifier.height(12.dp))
-
-    Text(
-        "سؤال‌های آموزشی این کتاب پس از افزودن محتوای درس‌ها در این بخش قرار می‌گیرند.",
-        fontSize = 17.sp,
-        lineHeight = 29.sp
-    )
-
-    Spacer(Modifier.height(12.dp))
-
-    listOf("گزینه اول", "گزینه دوم", "گزینه سوم", "گزینه چهارم")
-        .forEach { option ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { answer = option }
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(
-                    selected = answer == option,
-                    onClick = { answer = option }
-                )
-                Text(option, fontSize = 16.sp)
-            }
-        }
-
-    Button(
-        onClick = {
-            if (questionNumber < 5) {
-                questionNumber++
-                answer = ""
-            } else {
-                questionNumber = 1
-                answer = ""
-            }
-        },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(if (questionNumber < 5) "سؤال بعدی" else "شروع دوباره")
-    }
-}
-
-@Composable
-fun ReportPage() {
-    Text(
-        "🏆 گزارش یادگیری",
-        fontSize = 22.sp,
-        fontWeight = FontWeight.Bold
-    )
-
-    Spacer(Modifier.height(16.dp))
-
-    Text(
-        "پس از انجام آزمون‌های درس‌ها، نتیجه و میزان پیشرفت شما در این قسمت نمایش داده می‌شود.",
-        fontSize = 17.sp,
-        lineHeight = 30.sp
-    )
 }
