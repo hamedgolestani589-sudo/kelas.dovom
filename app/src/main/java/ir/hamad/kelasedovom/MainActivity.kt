@@ -1,3 +1,4 @@
+
 package ir.hamad.kelasedovom
 
 import android.graphics.Bitmap
@@ -37,7 +38,9 @@ data class SchoolBook(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ClassDovomApp() }
+        setContent {
+            ClassDovomApp()
+        }
     }
 }
 
@@ -60,11 +63,12 @@ fun ClassDovomApp() {
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
 
     fun stopMusic() {
-        player?.let {
-            try {
+        try {
+            player?.let {
                 if (it.isPlaying) it.stop()
                 it.release()
-            } catch (_: Exception) { }
+            }
+        } catch (_: Exception) {
         }
         player = null
         musicOn = false
@@ -75,7 +79,10 @@ fun ClassDovomApp() {
             stopMusic()
         } else {
             try {
-                val mp = MediaPlayer.create(context, R.raw.background_music)
+                val mp = MediaPlayer.create(
+                    context,
+                    R.raw.background_music
+                )
                 if (mp != null) {
                     mp.isLooping = true
                     mp.start()
@@ -89,7 +96,9 @@ fun ClassDovomApp() {
     }
 
     DisposableEffect(Unit) {
-        onDispose { stopMusic() }
+        onDispose {
+            stopMusic()
+        }
     }
 
     MaterialTheme {
@@ -99,29 +108,36 @@ fun ClassDovomApp() {
                 NavigationBar(
                     containerColor = Color(0xFFFFE8C8)
                 ) {
-                    listOf("خانه", "کتاب‌ها", "جزوه و نکات", "آزمون", "کارنامه")
-                        .forEach { item ->
-                            NavigationBarItem(
-                                selected = section == item,
-                                onClick = {
-                                    section = item
-                                    if (item == "کتاب‌ها") stopMusic()
-                                },
-                                icon = {
-                                    Text(
-                                        when (item) {
-                                            "خانه" -> "🏠"
-                                            "کتاب‌ها" -> "📚"
-                                            "جزوه و نکات" -> "📝"
-                                            "آزمون" -> "🎯"
-                                            else -> "🏆"
-                                        },
-                                        fontSize = 19.sp
-                                    )
-                                },
-                                label = { Text(item, fontSize = 10.sp) }
-                            )
-                        }
+                    listOf(
+                        "خانه",
+                        "کتاب‌ها",
+                        "جزوه و نکات",
+                        "آزمون",
+                        "کارنامه"
+                    ).forEach { item ->
+                        NavigationBarItem(
+                            selected = section == item,
+                            onClick = {
+                                section = item
+                                if (item == "کتاب‌ها") stopMusic()
+                            },
+                            icon = {
+                                Text(
+                                    when (item) {
+                                        "خانه" -> "🏠"
+                                        "کتاب‌ها" -> "📚"
+                                        "جزوه و نکات" -> "📝"
+                                        "آزمون" -> "🎯"
+                                        else -> "🏆"
+                                    },
+                                    fontSize = 19.sp
+                                )
+                            },
+                            label = {
+                                Text(item, fontSize = 10.sp)
+                            }
+                        )
+                    }
                 }
             }
         ) { padding ->
@@ -142,7 +158,9 @@ fun ClassDovomApp() {
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF345B70)
                     )
+
                     Spacer(Modifier.weight(1f))
+
                     IconButton(
                         onClick = { toggleMusic() },
                         modifier = Modifier
@@ -152,7 +170,10 @@ fun ClassDovomApp() {
                                 RoundedCornerShape(50)
                             )
                     ) {
-                        Text(if (musicOn) "🔊" else "🔇", fontSize = 22.sp)
+                        Text(
+                            if (musicOn) "🔊" else "🔇",
+                            fontSize = 22.sp
+                        )
                     }
                 }
 
@@ -166,10 +187,12 @@ fun ClassDovomApp() {
                             fontWeight = FontWeight.Bold
                         )
                         Text("امروز دوست داری چه چیزی یاد بگیری؟")
+
                         Spacer(Modifier.height(14.dp))
 
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement =
+                                Arrangement.spacedBy(12.dp)
                         ) {
                             items(books.size) { index ->
                                 val book = books[index]
@@ -184,10 +207,16 @@ fun ClassDovomApp() {
 
                     "کتاب‌ها" -> {
                         if (selectedBook == null) {
-                            Text("یکی از کتاب‌ها را انتخاب کن:", fontSize = 20.sp)
+                            Text(
+                                "یکی از کتاب‌ها را انتخاب کن:",
+                                fontSize = 20.sp
+                            )
+
                             Spacer(Modifier.height(12.dp))
+
                             LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                verticalArrangement =
+                                    Arrangement.spacedBy(10.dp)
                             ) {
                                 items(books.size) { index ->
                                     BookCard(books[index]) {
@@ -196,18 +225,29 @@ fun ClassDovomApp() {
                                 }
                             }
                         } else {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Button(onClick = { selectedBook = null }) {
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = {
+                                        selectedBook = null
+                                    }
+                                ) {
                                     Text("بازگشت به کتاب‌ها")
                                 }
+
                                 Spacer(Modifier.width(8.dp))
+
                                 Text(
                                     selectedBook!!.title,
                                     fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+
                             Spacer(Modifier.height(8.dp))
+
                             PdfBookReader(selectedBook!!)
                         }
                     }
@@ -222,7 +262,7 @@ fun ClassDovomApp() {
                     "آزمون" -> {
                         InfoPanel(
                             "🎯 آزمون‌های فصل‌به‌فصل",
-                            "ساختار آزمون در این نسخه آماده می‌شود؛ برای هر فصل باید ۵ سؤال چهارگزینه‌ای واقعی از محتوای همان فصل وارد شود."
+                            "ساختار آزمون در این نسخه آماده می‌شود. برای هر فصل باید ۵ سؤال چهارگزینه‌ای واقعی از محتوای همان فصل وارد شود."
                         )
                     }
 
@@ -254,7 +294,9 @@ fun BookCard(book: SchoolBook, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = book.color),
+        colors = CardDefaults.cardColors(
+            containerColor = book.color
+        ),
         elevation = CardDefaults.cardElevation(3.dp)
     ) {
         Row(
@@ -264,14 +306,18 @@ fun BookCard(book: SchoolBook, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(book.emoji, fontSize = 34.sp)
+
             Spacer(Modifier.width(16.dp))
+
             Text(
                 book.title,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF263238)
             )
+
             Spacer(Modifier.weight(1f))
+
             Text("باز کردن ←", fontSize = 13.sp)
         }
     }
@@ -281,29 +327,43 @@ fun BookCard(book: SchoolBook, onClick: () -> Unit) {
 fun InfoPanel(title: String, message: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFE1F5FE)),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFE1F5FE)
+        ),
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(
+                title,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(12.dp))
-            Text(message, fontSize = 16.sp, lineHeight = 27.sp)
+            Text(
+                message,
+                fontSize = 16.sp,
+                lineHeight = 27.sp
+            )
         }
     }
 }
 
-fun findBookPdf(context: android.content.Context, book: SchoolBook): String? {
+fun findBookPdf(
+    context: android.content.Context,
+    book: SchoolBook
+): String? {
     val files = context.assets.list("books") ?: return null
-    val keyword = book.keyword
 
     return files.firstOrNull {
         val name = it.lowercase()
-        when (keyword) {
-            "فارسی" -> name.contains("فارسی") && !name.contains("نگارش")
+        when (book.keyword) {
+            "فارسی" ->
+                name.contains("فارسی") && !name.contains("نگارش")
             "نگارش" -> name.contains("نگارش")
             "ریاضی" -> name.contains("ریاضی")
             "علوم" -> name.contains("علوم")
-            "قرآن" -> name.contains("قرآن") || name.contains("quran")
+            "قرآن" ->
+                name.contains("قرآن") || name.contains("quran")
             "هدیه" -> name.contains("هدیه")
             else -> false
         }
@@ -318,11 +378,15 @@ fun copyPdfToCache(
     if (!folder.exists()) folder.mkdirs()
 
     val output = File(folder, assetName)
+
     if (!output.exists() || output.length() == 0L) {
         context.assets.open("books/$assetName").use { input ->
-            output.outputStream().use { out -> input.copyTo(out) }
+            output.outputStream().use { out ->
+                input.copyTo(out)
+            }
         }
     }
+
     return output
 }
 
@@ -330,37 +394,59 @@ fun copyPdfToCache(
 fun PdfBookReader(book: SchoolBook) {
     val context = LocalContext.current
 
-    var assetName by remember(book) { mutableStateOf<String?>(null) }
-    var pageCount by remember(book) { mutableIntStateOf(0) }
-    var pageIndex by remember(book) { mutableIntStateOf(0) }
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var error by remember(book) { mutableStateOf<String?>(null) }
-    var loading by remember { mutableStateOf(true) }
+    var assetName by remember(book) {
+        mutableStateOf<String?>(null)
+    }
+    var pageCount by remember(book) {
+        mutableIntStateOf(0)
+    }
+    var pageIndex by remember(book) {
+        mutableIntStateOf(0)
+    }
+    var bitmap by remember(book) {
+        mutableStateOf<Bitmap?>(null)
+    }
+    var error by remember(book) {
+        mutableStateOf<String?>(null)
+    }
+    var loading by remember(book) {
+        mutableStateOf(true)
+    }
 
     LaunchedEffect(book) {
         loading = true
         error = null
+
         assetName = withContext(Dispatchers.IO) {
             findBookPdf(context, book)
         }
 
         if (assetName == null) {
-            error = "فایل PDF این کتاب در پوشه کتاب‌ها پیدا نشد."
+            error = "فایل PDF این کتاب در پوشه books پیدا نشد."
             loading = false
         } else {
             try {
                 pageCount = withContext(Dispatchers.IO) {
-                    val file = copyPdfToCache(context, assetName!!)
+                    val file = copyPdfToCache(
+                        context,
+                        assetName!!
+                    )
+
                     val fd = ParcelFileDescriptor.open(
                         file,
                         ParcelFileDescriptor.MODE_READ_ONLY
                     )
-                    PdfRenderer(fd).use { it.pageCount }
+
+                    PdfRenderer(fd).use { renderer ->
+                        renderer.pageCount
+                    }
                 }
+
                 pageIndex = 0
             } catch (e: Exception) {
                 error = "باز کردن کتاب ممکن نشد: ${e.message}"
             }
+
             loading = false
         }
     }
@@ -372,26 +458,33 @@ fun PdfBookReader(book: SchoolBook) {
         try {
             bitmap = withContext(Dispatchers.IO) {
                 val file = copyPdfToCache(context, name)
+
                 val fd = ParcelFileDescriptor.open(
                     file,
                     ParcelFileDescriptor.MODE_READ_ONLY
                 )
+
                 PdfRenderer(fd).use { renderer ->
                     renderer.openPage(pageIndex).use { page ->
                         val width = 1100
-                        val height = (width.toFloat() *
-                            page.height / page.width).toInt().coerceAtLeast(1)
+                        val height = (
+                            width.toFloat() *
+                                page.height / page.width
+                            ).toInt().coerceAtLeast(1)
+
                         val image = Bitmap.createBitmap(
                             width,
                             height,
                             Bitmap.Config.ARGB_8888
                         )
+
                         page.render(
                             image,
                             null,
                             null,
                             PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
                         )
+
                         image
                     }
                 }
@@ -402,7 +495,12 @@ fun PdfBookReader(book: SchoolBook) {
     }
 
     if (loading) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(300.dp),
+            contentAlignment = Alignment.Center
+        ) {
             CircularProgressIndicator()
         }
     } else if (error != null) {
@@ -413,22 +511,26 @@ fun PdfBookReader(book: SchoolBook) {
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
+
         Spacer(Modifier.height(8.dp))
 
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            colors = CardDefaults.cardColors(Color.White),
+                .height(420.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
             elevation = CardDefaults.cardElevation(4.dp)
         ) {
             val currentBitmap = bitmap
+
             if (currentBitmap != null) {
                 Image(
                     bitmap = currentBitmap.asImageBitmap(),
                     contentDescription = "صفحه کتاب ${book.title}",
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .fillMaxSize()
                         .padding(5.dp)
                 )
             } else {
@@ -442,6 +544,7 @@ fun PdfBookReader(book: SchoolBook) {
         }
 
         Spacer(Modifier.height(10.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -452,6 +555,7 @@ fun PdfBookReader(book: SchoolBook) {
             ) {
                 Text("صفحه قبلی")
             }
+
             Button(
                 enabled = pageIndex < pageCount - 1,
                 onClick = { pageIndex++ }
